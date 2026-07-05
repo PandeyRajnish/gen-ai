@@ -15,6 +15,7 @@ A step-by-step guide to understanding how Large Language Models (LLMs) work — 
 7. [Visual Diagrams](#step-7-visual-diagrams)
 8. [Quick Glossary](#quick-glossary)
 9. [Try It Yourself](#try-it-yourself)
+10. [Project Setup (Step by Step)](#project-setup-step-by-step)
 
 ---
 
@@ -484,6 +485,205 @@ This encodes `"Hello, world!"` using the GPT-2 tokenizer and prints:
 - Compare short words vs long words vs punctuation
 - Try `"ChatGPT"`, `"tokenization"`, or a full sentence
 - Notice how common words = 1 token, rare words = multiple tokens
+
+---
+
+## Project Setup (Step by Step)
+
+This section documents how this project was set up from scratch — repo structure, dependencies, environment variables, and your first OpenAI API call.
+
+### Step 1: Organize code in a monorepo on GitHub
+
+All Gen AI learning projects live in **one GitHub repo** (`gen-ai`), with each topic in its own folder:
+
+```text
+gen-ai/                    ← single git repo (root)
+├── README.md
+├── .gitignore
+└── intro-to-genai/        ← this project
+    ├── README.md
+    ├── package.json
+    ├── token.js
+    ├── hello.js
+    ├── .env               ← your API key (never commit)
+    └── .env.example       ← template for others
+```
+
+**Rules:**
+- Run `git` commands only from the `gen-ai` root — not inside project folders
+- Do **not** run `git init` inside `intro-to-genai` or other project folders
+- To add a new project later: create a folder → write code → `git add` → `commit` → `push` from the root
+
+---
+
+### Step 2: Install Node.js dependencies
+
+Open a terminal inside this folder and install all libraries listed in `package.json`:
+
+```bash
+cd intro-to-genai
+npm install
+```
+
+This installs:
+| Package | Purpose |
+|---------|---------|
+| `tiktoken` | Tokenize text into token IDs (used in `token.js`) |
+| `openai` | Official OpenAI SDK for chat completions (used in `hello.js`) |
+| `dotenv` | Load environment variables from `.env` file |
+
+> `node_modules/` is gitignored — you must run `npm install` after cloning the repo on a new machine.
+
+---
+
+### Step 3: Run the tokenization example
+
+`token.js` shows how text becomes numbers before an LLM processes it:
+
+```bash
+node token.js
+```
+
+**What it does:**
+1. Loads the GPT-2 tokenizer via `tiktoken`
+2. Encodes `"Hello, world!"` into token IDs (integers)
+3. Decodes those IDs back to text
+
+**Expected output:** an array of token IDs, then `Hello, world!`
+
+---
+
+### Step 4: Install the OpenAI SDK (if adding from scratch)
+
+If you were setting this up yourself on a new project:
+
+```bash
+npm install openai
+```
+
+This updates `package.json` and `package-lock.json`. Commit those two files — not `node_modules/`.
+
+---
+
+### Step 5: Store your API key in `.env`
+
+Never hardcode API keys in source code. Use a `.env` file instead.
+
+**1. Copy the example file:**
+
+```bash
+copy .env.example .env        # Windows
+# cp .env.example .env        # Mac/Linux
+```
+
+**2. Open `.env` and add your real key:**
+
+```env
+OPENAI_API_KEY=sk-your-actual-key-here
+```
+
+**3. Keep `.env` private:**
+- `.env` is listed in `.gitignore` — it will **not** be pushed to GitHub
+- `.env.example` (with a placeholder) **can** be committed so others know which variables are needed
+
+Get an API key from: [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+
+---
+
+### Step 6: Call the OpenAI API (`hello.js`)
+
+`hello.js` sends your first prompt to GPT-4 using the key from `.env`:
+
+```bash
+node hello.js
+```
+
+**How it works:**
+
+```javascript
+import 'dotenv/config';          // loads .env automatically
+import { OpenAI } from 'openai';
+
+const client = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,   // reads from .env
+});
+
+client.chat.completions.create({
+  model: 'gpt-4',
+  messages: [{ role: 'user', content: 'Hello, how are you?' }],
+});
+```
+
+**Expected output:** a natural-language reply from GPT-4 printed to the terminal.
+
+---
+
+### Step 7: Commit and push changes to GitHub
+
+Always commit from the **repo root** (`gen-ai/`), not from inside this folder:
+
+```bash
+cd ..                          # go to gen-ai root
+git status                     # see what changed
+git add intro-to-genai         # stage this project's files
+git commit -m "Add hello.js with OpenAI API and dotenv setup"
+git push
+```
+
+**What to commit:**
+| File | Commit? |
+|------|---------|
+| `hello.js`, `token.js` | ✅ Yes |
+| `package.json`, `package-lock.json` | ✅ Yes |
+| `.env.example` | ✅ Yes |
+| `.env` | ❌ Never — contains your secret key |
+| `node_modules/` | ❌ Never — reinstall with `npm install` |
+
+---
+
+### Step 8: Add more libraries later
+
+To install any new npm package for this project:
+
+```bash
+cd intro-to-genai
+npm install <package-name>
+```
+
+Then commit the updated `package.json` and `package-lock.json` from the repo root.
+
+**Example — add a dev tool:**
+
+```bash
+npm install --save-dev nodemon
+```
+
+---
+
+### Quick reference — all commands in order
+
+```bash
+# 1. Clone and enter project
+git clone git@github.com:PandeyRajnish/gen-ai.git
+cd gen-ai/intro-to-genai
+
+# 2. Install dependencies
+npm install
+
+# 3. Set up environment
+copy .env.example .env
+# → paste your OPENAI_API_KEY into .env
+
+# 4. Run examples
+node token.js      # tokenization demo
+node hello.js      # OpenAI chat demo
+
+# 5. Save work to GitHub (from gen-ai root)
+cd ..
+git add intro-to-genai
+git commit -m "Your message here"
+git push
+```
 
 ---
 
