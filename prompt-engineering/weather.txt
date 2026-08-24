@@ -1,0 +1,4 @@
+Patiala: Cloudy +39°C
+Delhi: Sunny +38°C
+Goa: Light rain shower +27°C
+Bangalore: Overcast +27°C
